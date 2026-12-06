@@ -161,6 +161,10 @@ class SceneView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         }
     }
 
+    fun nextScene() {
+        advance()
+    }
+
     companion object {
         private const val FADE_MS = 4000L
         private const val DRIFT_FRAME_MS = 66L
