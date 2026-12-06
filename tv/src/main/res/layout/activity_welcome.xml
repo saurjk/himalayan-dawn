@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="@color/night">
 
-    <app.himalayandawn.tv.SceneView
+    <com.rajkarnikar.tv.SceneView
         android:id="@+id/scene"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
@@ -129,7 +129,6 @@
                 android:orientation="horizontal">
 
                 <TextView
-                    style="@style/Dawn.Text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/nepal_time"

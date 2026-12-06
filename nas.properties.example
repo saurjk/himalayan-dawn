@@ -1,0 +1,8 @@
+# Copy this file to nas.properties and fill in the real NAS details.
+# nas.properties is ignored by Git.
+nas.enabled=true
+nas.host=192.168.1.50
+nas.share=Photos
+nas.path=Himalayan Dawn
+nas.username=dummy-user
+nas.password=dummy-password

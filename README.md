@@ -130,8 +130,8 @@ Both scripts are in the `scripts/` folder of this repository.
 Himalayan Dawn does not collect or send any data.
 
 - **No internet access.** The app does not request internet permission, so it cannot connect to any server. All calendar data and photos are included in the app.
-- **Two permissions only:** starting when the TV boots, and closing idle background apps.
-- **No analytics, advertising, accounts, crash reporting or third-party libraries.**
+- **Three permissions:** starting when the TV boots, closing idle background apps, and network access for the configured NAS.
+- **No analytics, advertising, accounts or crash reporting.** SMB support uses the SMBJ runtime library.
 - **Settings stay on the TV**, in the app's private storage: pinned apps, Kids mode apps, scene timing and home city. The PIN is stored as a one-way hash, not the PIN itself.
 - **Not backed up anywhere.** Android backup is turned off for the app. Uninstalling it removes everything it stored.
 
@@ -166,12 +166,27 @@ The `signing/` folder is excluded from git.
 | Path | Contents |
 |---|---|
 | `tv/` | Launcher, screensaver, welcome and PIN screens |
-| `tv/src/main/java/app/himalayandawn/tv/calendar/` | Bikram Sambat conversion, sun and moon positions, tithi and festival rules |
+| `tv/src/main/java/com/rajkarnikar/tv/calendar/` | Bikram Sambat conversion, sun and moon positions, tithi and festival rules |
 | `scripts/` | Setup, undo, clean-up and TCL scripts |
 
 **Optional adb commands:**
-- Show a particular scene: `adb shell am start -n app.himalayandawn.tv/.HomeActivity --es scene fewa`. Scene IDs are listed in `tv/src/main/assets/scenes/scenes.json`.
-- Turn Kids mode on or off: `adb shell am broadcast -n app.himalayandawn.tv/.RemoteReceiver -a app.himalayandawn.tv.KIDS_ON` (or `KIDS_OFF`).
+- Show a particular scene: `adb shell am start -n com.rajkarnikar.tv/.HomeActivity --es scene fewa`. Scene IDs are listed in `tv/src/main/assets/scenes/scenes.json`.
+- Turn Kids mode on or off: `adb shell am broadcast -n com.rajkarnikar.tv/.RemoteReceiver -a com.rajkarnikar.tv.KIDS_ON` (or `KIDS_OFF`).
+
+## NAS slideshow configuration
+
+Copy `nas.properties.example` to `nas.properties`, then set the SMB share details:
+
+```properties
+nas.enabled=true
+nas.host=192.168.10.111
+nas.share=Photos
+nas.path=Himalayan Dawn
+nas.username=your-username
+nas.password=your-password
+```
+
+`nas.properties` is ignored by Git. `nas.host` is the NAS IP, `nas.share` is the SMB share name, and `nas.path` is the photo folder inside the share (leave it empty for the share root). Settings on the TV can also override these values.
 
 ## Disclaimer
 

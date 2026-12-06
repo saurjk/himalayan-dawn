@@ -11,8 +11,16 @@ val signingProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+val nasProps = Properties().apply {
+    val f = rootProject.file("nas.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
+fun configString(key: String, default: String = "") =
+    nasProps.getProperty(key, default).replace("\\", "\\\\").replace("\"", "\\\"")
+
 android {
-    namespace = "app.himalayandawn.tv"
+    namespace = "com.rajkarnikar.tv"
     compileSdk = 34
 
     signingConfigs {
@@ -26,12 +34,23 @@ android {
         }
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
-        applicationId = "app.himalayandawn.tv"
+        applicationId = "com.rajkarnikar.tv"
         minSdk = 28
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField("boolean", "NAS_ENABLED", nasProps.getProperty("nas.enabled", "false"))
+        buildConfigField("String", "NAS_HOST", "\"${configString("nas.host", "192.168.10.111")}\"")
+        buildConfigField("String", "NAS_SHARE", "\"${configString("nas.share")}\"")
+        buildConfigField("String", "NAS_PATH", "\"${configString("nas.path")}\"")
+        buildConfigField("String", "NAS_USERNAME", "\"${configString("nas.username")}\"")
+        buildConfigField("String", "NAS_PASSWORD", "\"${configString("nas.password")}\"")
     }
 
     buildTypes {
@@ -56,5 +75,6 @@ android {
 }
 
 dependencies {
+    implementation("com.hierynomus:smbj:0.14.0")
     testImplementation("junit:junit:4.13.2")
 }

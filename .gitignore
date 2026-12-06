@@ -17,3 +17,6 @@ signing/
 *.jks
 *.keystore
 keystore.properties
+
+# Local NAS configuration (IP, credentials and media folder)
+nas.properties
