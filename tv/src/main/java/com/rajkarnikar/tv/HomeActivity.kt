@@ -59,15 +59,18 @@ class HomeActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleIntent(intent)
+        val requestedScene = handleIntent(intent)
+        if (!requestedScene) scene.nextScene()
         // Home pressed while already home: back to the first tile.
         findViewById<HorizontalScrollView>(R.id.tileScroll).scrollTo(0, 0)
         tiles.getChildAt(0)?.let { Tiles.focusTarget(it).requestFocus() }
     }
 
     /** `am start -n com.rajkarnikar.tv/.HomeActivity --es scene fewa` jumps to a scene. */
-    private fun handleIntent(intent: Intent?) {
-        intent?.getStringExtra("scene")?.let { id -> main.postDelayed({ scene.show(id) }, 300) }
+    private fun handleIntent(intent: Intent?): Boolean {
+        val id = intent?.getStringExtra("scene")
+        if (id != null) main.postDelayed({ scene.show(id) }, 300)
+        return id != null
     }
 
     override fun onStart() {
