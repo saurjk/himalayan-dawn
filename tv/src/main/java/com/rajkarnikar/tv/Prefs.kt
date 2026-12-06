@@ -24,8 +24,8 @@ class Prefs(context: Context) {
         set(value) = sp.edit().putBoolean("welcomeOnWake", value).apply()
 
     var sceneIntervalSec: Int
-        get() = sp.getInt("sceneIntervalSec", 60)
-        set(value) = sp.edit().putInt("sceneIntervalSec", value).apply()
+        get() = sp.getInt("sceneIntervalSec", 30)
+        set(value) = sp.edit().putInt("sceneIntervalSec", value.coerceIn(10, 60)).apply()
 
     /** IANA zone for the main clock, e.g. "Europe/London"; empty = the TV's own time zone. */
     var homeZone: String

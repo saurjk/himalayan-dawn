@@ -27,8 +27,7 @@ class SceneView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
 
     private val nas = NasPhotoProvider(context)
     private var scenes: List<Scene> = loadScenes(context)
-    private var order: MutableList<Int> = scenes.indices.shuffled().toMutableList()
-    private var position = 0
+    private var currentIndex = -1
 
     private var current: Bitmap? = null
     private var next: Bitmap? = null
@@ -41,7 +40,7 @@ class SceneView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
 
-    val currentScene: Scene? get() = scenes.getOrNull(order.getOrNull(position) ?: -1)
+    val currentScene: Scene? get() = scenes.getOrNull(currentIndex)
 
     fun start() {
         if (running || scenes.isEmpty()) return
@@ -66,12 +65,14 @@ class SceneView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
 
     fun show(id: String) {
         val index = scenes.indexOfFirst { it.id == id }
-        if (index < 0 || index == order[position]) return
-        val showing = order[position]
-        order.remove(index)
-        position = order.indexOf(showing)
-        order.add(position + 1, index)
-        advance()
+        if (index < 0 || index == currentIndex) return
+        decode(index) { bmp ->
+            next = bmp
+            currentIndex = index
+            fadeStart = SystemClock.uptimeMillis()
+            currentScene?.let { onSceneChanged?.invoke(it) }
+            invalidate()
+        }
     }
 
     private fun scheduleNext() {
@@ -81,19 +82,18 @@ class SceneView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
 
     private val advanceRunnable = Runnable { advance() }
 
+    private fun randomIndex(): Int =
+        java.util.concurrent.ThreadLocalRandom.current().nextInt(scenes.size)
+
     private fun advance() {
         if (!running || scenes.size < 2) return
-        val nextPos = (position + 1) % order.size
-        if (nextPos == 0) {
-            // New round: reshuffle, without repeating the photo on screen.
-            val showing = order[position]
-            order.shuffle()
-            if (order[0] == showing) java.util.Collections.swap(order, 0, 1)
-            position = order.indexOf(showing)
-        }
-        decode(order[nextPos]) { bmp ->
+        var nextPos: Int
+        do {
+            nextPos = randomIndex()
+        } while (nextPos == currentIndex)
+        decode(nextPos) { bmp ->
             next = bmp
-            position = nextPos
+            currentIndex = nextPos
             fadeStart = SystemClock.uptimeMillis()
             currentScene?.let { onSceneChanged?.invoke(it) }
             invalidate()
@@ -142,11 +142,15 @@ class SceneView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
             }
             main.post {
                 if (!running) return@post
+                val previousId = currentScene?.id
                 val local = loadScenes(context)
                 scenes = local + remote
-                order = scenes.indices.shuffled().toMutableList()
-                position = 0
-                decode(order[position]) { bmp ->
+                currentIndex = if (previousId != null) {
+                    scenes.indexOfFirst { it.id == previousId }.takeIf { it >= 0 } ?: randomIndex()
+                } else {
+                    randomIndex()
+                }
+                decode(currentIndex) { bmp ->
                     current = bmp
                     shownAt = SystemClock.uptimeMillis()
                     currentScene?.let { onSceneChanged?.invoke(it) }

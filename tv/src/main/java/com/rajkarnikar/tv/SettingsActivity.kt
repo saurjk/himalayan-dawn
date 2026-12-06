@@ -60,9 +60,7 @@ class SettingsActivity : Activity() {
 
         section("Scenes")
         val interval = prefs.sceneIntervalSec
-        row("Change scene every: ${intervalLabel(interval)}") {
-            prefs.sceneIntervalSec = when (interval) { 60 -> 180; 180 -> 600; else -> 60 }; build()
-        }
+        row("Change scene every: ${intervalLabel(interval)}") { chooseSceneInterval() }
         row("Use the calendar as the screensaver") { openScreensaverSettings() }
 
         section("Tidy up")
@@ -128,8 +126,22 @@ class SettingsActivity : Activity() {
             .show()
     }
 
+    private fun chooseSceneInterval() {
+        val intervals = (10..60 step 10).toList()
+        val selected = intervals.indexOf(prefs.sceneIntervalSec).coerceAtLeast(0)
+        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Change scene every")
+            .setSingleChoiceItems(intervals.map(::intervalLabel).toTypedArray(), selected) { dialog, i ->
+                prefs.sceneIntervalSec = intervals[i]
+                build()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun onOff(b: Boolean) = if (b) "On" else "Off"
-    private fun intervalLabel(sec: Int) = if (sec < 120) "1 minute" else "${sec / 60} minutes"
+    private fun intervalLabel(sec: Int) = if (sec == 60) "1 minute" else "$sec seconds"
 
     private fun heading(t: String) = list.addView(text(t, 28f, R.font.mukta_light, R.color.snow, bottom = 12f))
     private fun section(t: String) = list.addView(text(t, 13f, R.font.mukta_medium, R.color.saffron, top = 18f, bottom = 6f))

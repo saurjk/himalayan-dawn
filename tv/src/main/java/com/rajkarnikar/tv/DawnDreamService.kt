@@ -23,7 +23,7 @@ class DawnDreamService : DreamService() {
         calendar = DualCalendar(root)
         val caption = findViewById<TextView>(R.id.sceneCaption)
         scene = findViewById<SceneView>(R.id.scene).apply {
-            intervalMs = maxOf(Prefs(this@DawnDreamService).sceneIntervalSec, 90) * 1000L
+            intervalMs = Prefs(this@DawnDreamService).sceneIntervalSec * 1000L
             onSceneChanged = { caption.text = it.title }
         }
     }
